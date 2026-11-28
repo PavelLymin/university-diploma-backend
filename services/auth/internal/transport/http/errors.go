@@ -7,7 +7,7 @@ import (
 	"time"
 
 	httperrors "github.com/PavelLymin/university-diploma-backend/pkg/transport/http"
-	"github.com/PavelLymin/university-diploma-backend/services/internal/domain"
+	"github.com/PavelLymin/university-diploma-backend/services/auth/internal/domain"
 	"github.com/gin-gonic/gin"
 )
 

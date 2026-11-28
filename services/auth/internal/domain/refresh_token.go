@@ -8,14 +8,14 @@ import (
 )
 
 type RefreshToken struct {
-	ID           uuid.UUID
-	SessionID    uuid.UUID
-	TokenHash    []byte
-	CreatedAt    time.Time
-	ExpiresAt    time.Time
-	RevokedAt    *time.Time
-	ConsumedAt   *time.Time
-	ReplacedByID *uuid.UUID
+	ID           uuid.UUID  `json:"id"`
+	SessionID    uuid.UUID  `json:"sessionId"`
+	TokenHash    []byte     `json:"-"`
+	CreatedAt    time.Time  `json:"createdAt"`
+	ExpiresAt    time.Time  `json:"expiresAt"`
+	RevokedAt    *time.Time `json:"revokedAt,omitempty"`
+	ConsumedAt   *time.Time `json:"consumedAt,omitempty"`
+	ReplacedByID *uuid.UUID `json:"replacedById,omitempty"`
 }
 
 func NewRefreshToken(
