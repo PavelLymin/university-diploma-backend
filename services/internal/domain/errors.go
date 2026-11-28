@@ -9,14 +9,15 @@ import (
 
 var (
 	// OTP Challenge
-	ErrInvalidChallenge       = errors.New("invalid OTP challenge")
-	ErrChallengeNotFound      = errors.New("OTP challenge not found")
-	ErrChallengeExpired       = errors.New("OTP challenge expired")
-	ErrInvalidOTP             = errors.New("invalid OTP code")
-	ErrMaxAttemptsExceeded    = errors.New("maximum OTP attempts exceeded")
-	ErrChallengeAlreadyActive = errors.New("an active OTP challenge already exists")
-	ErrStaleChallenge         = errors.New("OTP challenge is no longer active")
-	ErrOTPDeliveryFailed      = errors.New("OTP delivery failed")
+	ErrInvalidChallenge         = errors.New("invalid OTP challenge")
+	ErrChallengeNotFound        = errors.New("OTP challenge not found")
+	ErrChallengeExpired         = errors.New("OTP challenge expired")
+	ErrInvalidOTP               = errors.New("invalid OTP code")
+	ErrMaxAttemptsExceeded      = errors.New("maximum OTP attempts exceeded")
+	ErrChallengeAlreadyActive   = errors.New("an active OTP challenge already exists")
+	ErrStaleChallenge           = errors.New("OTP challenge is no longer active")
+	ErrOTPDeliveryFailed        = errors.New("OTP delivery failed")
+	ErrInvalidChallengeResponse = errors.New("invalid OTP challenge response")
 	// OTP Request Validation and Idempotency
 	ErrRateLimited         = errors.New("OTP operation is rate limited")
 	ErrIdempotencyConflict = errors.New("request_id was already used with different parameters")
@@ -25,6 +26,7 @@ var (
 	ErrEmptyRequestID      = errors.New("request ID must not be empty")
 	ErrEmptyChallengeID    = errors.New("OTP challenge ID must not be empty")
 	ErrEmptyCodeHash       = errors.New("OTP code hash cannot be empty")
+	ErrInvalidPhone        = errors.New("invalid phone number")
 	// User
 	ErrEmptyUserID = errors.New("user ID must not be empty")
 	// Session

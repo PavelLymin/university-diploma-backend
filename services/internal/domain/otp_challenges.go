@@ -10,14 +10,14 @@ import (
 )
 
 type OTPChallenge struct {
-	ID                uuid.UUID  // Уникальный ID challenge
-	Phone             string     // Нормализованный номер телефона
-	CodeHash          string     // HMAC-хеш OTP
-	Attempts          int        // Число неправильных попыток
-	CreatedAt         time.Time  // Время создания
-	ExpiresAt         time.Time  // Время истечения
-	ResendAvailableAt time.Time  // Когда разрешена повторная отправка
-	BlockedUntil      *time.Time // Когда заканчивается блокировка
+	ID                uuid.UUID  `json:"id"`
+	Phone             string     `json:"phone"`
+	CodeHash          string     `json:"-"`
+	Attempts          int        `json:"attempts"`
+	CreatedAt         time.Time  `json:"createdAt"`
+	ExpiresAt         time.Time  `json:"expiresAt"`
+	ResendAvailableAt time.Time  `json:"resendAvailableAt"`
+	BlockedUntil      *time.Time `json:"blockedUntil,omitempty"`
 }
 
 func NewOTPChallenge(
@@ -35,7 +35,7 @@ func NewOTPChallenge(
 	}
 	normalizedPhone, err := phone.NormalizePhone(number, "ZZ")
 	if err != nil {
-		return nil, fmt.Errorf("normalize phone: %w", err)
+		return nil, fmt.Errorf("invalid phone: %w", err)
 	}
 
 	now = now.UTC()
