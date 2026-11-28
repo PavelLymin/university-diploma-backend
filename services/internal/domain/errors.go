@@ -1,6 +1,11 @@
 package domain
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+	"math"
+	"time"
+)
 
 var (
 	// OTP Challenge
@@ -12,6 +17,14 @@ var (
 	ErrChallengeAlreadyActive = errors.New("an active OTP challenge already exists")
 	ErrStaleChallenge         = errors.New("OTP challenge is no longer active")
 	ErrOTPDeliveryFailed      = errors.New("OTP delivery failed")
+	// OTP Request Validation and Idempotency
+	ErrRateLimited         = errors.New("OTP operation is rate limited")
+	ErrIdempotencyConflict = errors.New("request_id was already used with different parameters")
+	ErrConsentRequired     = errors.New("personal data consent is required")
+	ErrInvalidOTPFormat    = errors.New("invalid OTP format")
+	ErrEmptyRequestID      = errors.New("request ID must not be empty")
+	ErrEmptyChallengeID    = errors.New("OTP challenge ID must not be empty")
+	ErrEmptyCodeHash       = errors.New("OTP code hash cannot be empty")
 	// User
 	ErrEmptyUserID = errors.New("user ID must not be empty")
 	// Session
@@ -37,4 +50,77 @@ var (
 	ErrRefreshTokenNotFound             = errors.New("refresh token not found")
 	ErrRefreshTokenSessionMismatch      = errors.New("refresh token belongs to a different session")
 	ErrRefreshTokenExceedsSessionExpiry = errors.New("refresh token expiration exceeds session expiration")
+	// Rate Limiting
+	ErrPhoneBlocked = errors.New("phone number is temporarily blocked")
 )
+
+const (
+	RateLimitCodeResendTooEarly = "otp_resend_too_early"
+	RateLimitCodePhoneBlocked   = "otp_phone_blocked"
+)
+
+type RateLimitError struct {
+	Code              string
+	RetryAfterSeconds int
+	ResendAvailableAt *time.Time
+	BlockedUntil      *time.Time
+	ServerTime        time.Time
+}
+
+func (e *RateLimitError) Error() string {
+	if e == nil {
+		return ErrRateLimited.Error()
+	}
+	return fmt.Sprintf("%s: %s", ErrRateLimited, e.Code)
+}
+
+func (e *RateLimitError) Unwrap() error { return ErrRateLimited }
+
+func NewRateLimitError(
+	code string,
+	serverTime time.Time,
+	resendAt,
+	blockedUntil *time.Time,
+) *RateLimitError {
+	serverTime = serverTime.UTC()
+
+	var normalizedBlockedUntil *time.Time
+	if blockedUntil != nil {
+		t := blockedUntil.UTC()
+		normalizedBlockedUntil = &t
+	}
+
+	var normalizedResendAt *time.Time
+	if resendAt != nil {
+		t := resendAt.UTC()
+		normalizedResendAt = &t
+	}
+
+	var retryUntil *time.Time
+
+	for _, candidate := range []*time.Time{
+		normalizedBlockedUntil,
+		normalizedResendAt,
+	} {
+		if candidate == nil || !candidate.After(serverTime) {
+			continue
+		}
+
+		if retryUntil == nil || candidate.After(*retryUntil) {
+			retryUntil = candidate
+		}
+	}
+
+	retryAfter := 0
+	if retryUntil != nil {
+		retryAfter = int(math.Ceil(retryUntil.Sub(serverTime).Seconds()))
+	}
+
+	return &RateLimitError{
+		Code:              code,
+		RetryAfterSeconds: retryAfter,
+		ResendAvailableAt: normalizedResendAt,
+		BlockedUntil:      normalizedBlockedUntil,
+		ServerTime:        serverTime,
+	}
+}
