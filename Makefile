@@ -17,6 +17,15 @@ postgres-up:
 postgres-stop:
 	@docker compose stop postgres
 
+
+# Redis commands
+redis-up:
+	@docker compose up -d redis
+
+redis-stop:
+	@docker compose stop redis
+
+
 # Migrate commands
 migrate-create:
 	@if [ -z "$(name)" ]; then \
