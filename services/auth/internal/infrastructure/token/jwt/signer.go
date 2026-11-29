@@ -63,6 +63,10 @@ func New(
 	}, nil
 }
 
+func (s *Signer) AccessTTL() time.Duration {
+	return s.ttl
+}
+
 func (s *Signer) IssueAccessToken(
 	userID,
 	sessionID uuid.UUID,

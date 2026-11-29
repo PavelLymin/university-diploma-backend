@@ -7,7 +7,7 @@ import (
 	"github.com/caarlos0/env/v11"
 )
 
-type Config struct {
+type OtpConfig struct {
 	ChallengeTTL   time.Duration `env:"OTP_CHALLENGE_TTL" envDefault:"5m"`
 	ResendCooldown time.Duration `env:"OTP_RESEND_COOLDOWN" envDefault:"60s"`
 	BlockDuration  time.Duration `env:"OTP_BLOCK_DURATION" envDefault:"15m"`
@@ -15,18 +15,42 @@ type Config struct {
 	MaxAttempts    int           `env:"OTP_MAX_ATTEMPTS" envDefault:"5"`
 }
 
-func NewConfig() (Config, error) {
-	var cfg Config
+func NewOtpConfig() (OtpConfig, error) {
+	var cfg OtpConfig
 	if err := env.Parse(&cfg); err != nil {
-		return Config{}, fmt.Errorf("failed to parse otp config: %w", err)
+		return OtpConfig{}, fmt.Errorf("failed to parse otp config: %w", err)
 	}
 	return cfg, nil
 }
 
-func NewConfigMust() Config {
-	cfg, err := NewConfig()
+func NewOtpConfigMust() OtpConfig {
+	cfg, err := NewOtpConfig()
 	if err != nil {
 		panic(fmt.Sprintf("failed to create otp config: %v", err))
 	}
 	return cfg
+}
+
+func (c OtpConfig) Validate() error {
+	if c.ChallengeTTL <= 0 {
+		return fmt.Errorf("challenge ttl must be positive")
+	}
+	if c.ResendCooldown < 0 {
+		return fmt.Errorf("resend cooldown must be positive")
+	}
+	if c.BlockDuration <= 0 {
+		return fmt.Errorf("block duretion must be positive")
+	}
+	if c.IdempotencyTTL <= 0 {
+		return fmt.Errorf("idempotency ttl must be positive")
+	}
+	if c.MaxAttempts < 1 {
+		return fmt.Errorf("max attempts must be positive")
+	}
+	if c.ResendCooldown >= c.ChallengeTTL {
+		return fmt.Errorf(
+			"resend cooldown must be shorter than challenge TTL",
+		)
+	}
+	return nil
 }

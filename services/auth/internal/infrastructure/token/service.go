@@ -13,21 +13,25 @@ var (
 	ErrServiceRequired = errors.New("token service is not configured")
 )
 
-type TokenService struct {
+type Service struct {
 	signer *jwt.Signer
 }
 
-func NewTokenService(signer *jwt.Signer) (*TokenService, error) {
+func NewService(signer *jwt.Signer) (*Service, error) {
 	if signer == nil {
 		return nil, ErrSignerRequired
 	}
 
-	return &TokenService{
+	return &Service{
 		signer: signer,
 	}, nil
 }
 
-func (s *TokenService) IssueAccessToken(
+func (s *Service) AccessTTL() time.Duration {
+	return s.signer.AccessTTL()
+}
+
+func (s *Service) IssueAccessToken(
 	userID uuid.UUID,
 	sessionID uuid.UUID,
 	now time.Time,
@@ -39,7 +43,7 @@ func (s *TokenService) IssueAccessToken(
 	return s.signer.IssueAccessToken(userID, sessionID, now)
 }
 
-func (s *TokenService) GenerateRefreshToken() (
+func (s *Service) GenerateRefreshToken() (
 	raw string,
 	hash []byte,
 	err error,

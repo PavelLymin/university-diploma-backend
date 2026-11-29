@@ -20,24 +20,24 @@ var (
 	ErrRepositoryRequired = errors.New("OTP repository is required")
 	ErrCryptoRequired     = errors.New("OTP crypto is required")
 	ErrDeliveryRequired   = errors.New("OTP delivery adapter is required")
-	ErrInvalidConfig      = errors.New("invalid OTP configuration")
+	ErrInvalidOTPConfig   = errors.New("invalid OTP configuration")
 )
 
-type UseCase struct {
+type OTPUseCase struct {
 	otpRepository repository.IOTPRepository // Хранение challenge
 	crypto        *security.Crypto          // Генерация OTP и HMAC
 	delivery      sms.IOTPDelivery          // Передача OTP пользователю
 	clock         Clock                     // Получение времени
-	config        Config                    // Настройки ограничений
+	config        OtpConfig                 // Настройки ограничений
 }
 
-func New(
+func NewOTPUseCase(
 	otpr repository.IOTPRepository,
 	crypt *security.Crypto,
 	d sms.IOTPDelivery,
 	c Clock,
-	cfg Config,
-) (*UseCase, error) {
+	cfg OtpConfig,
+) (*OTPUseCase, error) {
 	if otpr == nil {
 		return nil, ErrRepositoryRequired
 	}
@@ -50,20 +50,10 @@ func New(
 	if c == nil {
 		c = systemClock{}
 	}
-	if cfg.ChallengeTTL <= 0 ||
-		cfg.ResendCooldown < 0 ||
-		cfg.BlockDuration <= 0 ||
-		cfg.IdempotencyTTL <= 0 ||
-		cfg.MaxAttempts < 1 {
-		return nil, ErrInvalidConfig
+	if err := cfg.Validate(); err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrInvalidOTPConfig, err)
 	}
-	if cfg.ResendCooldown >= cfg.ChallengeTTL {
-		return nil, fmt.Errorf(
-			"%w: resend cooldown must be shorter than challenge TTL",
-			ErrInvalidConfig,
-		)
-	}
-	return &UseCase{
+	return &OTPUseCase{
 		otpRepository: otpr,
 		crypto:        crypt,
 		delivery:      d,
@@ -72,7 +62,7 @@ func New(
 	}, nil
 }
 
-func (uc *UseCase) CreateChallenges(
+func (uc *OTPUseCase) CreateChallenges(
 	ctx context.Context,
 	req domain.CreateChallengeRequest,
 ) (*domain.ChallengeResponse, error) {
@@ -124,7 +114,7 @@ func (uc *UseCase) CreateChallenges(
 	return responseFromChallenge(stored, serverTime)
 }
 
-func (uc *UseCase) ResendChallenge(
+func (uc *OTPUseCase) ResendChallenge(
 	ctx context.Context,
 	req domain.ResendChallengeRequest,
 ) (*domain.ChallengeResponse, error) {
@@ -189,7 +179,7 @@ func (uc *UseCase) ResendChallenge(
 	return responseFromChallenge(stored, serverTime)
 }
 
-func (uc *UseCase) VerifyAndConsume(
+func (uc *OTPUseCase) VerifyAndConsume(
 	ctx context.Context,
 	challengeID uuid.UUID,
 	req domain.VerifyRequest,

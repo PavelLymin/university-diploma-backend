@@ -6,7 +6,9 @@ import (
 	"github.com/google/uuid"
 )
 
-type ITokenService interface {
+type IService interface {
+	AccessTTL() time.Duration
+
 	IssueAccessToken(
 		userID uuid.UUID,
 		sessionID uuid.UUID,

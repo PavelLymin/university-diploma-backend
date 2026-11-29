@@ -38,6 +38,7 @@ var (
 	ErrEmptySessionID               = errors.New("session ID must not be empty")
 	ErrSessionNotFound              = errors.New("session not found")
 	ErrInvalidSessionRevocationTime = errors.New("session revocation time is before session creation")
+
 	// Refresh Token
 	ErrRefreshTokenRequired             = errors.New("refresh token is required")
 	ErrRefreshTokenExpired              = errors.New("refresh token has expired")
