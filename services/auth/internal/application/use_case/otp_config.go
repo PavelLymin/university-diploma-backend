@@ -18,7 +18,7 @@ type Config struct {
 func NewConfig() (Config, error) {
 	var cfg Config
 	if err := env.Parse(&cfg); err != nil {
-		return Config{}, fmt.Errorf("failed to parse delivery config: %w", err)
+		return Config{}, fmt.Errorf("failed to parse otp config: %w", err)
 	}
 	return cfg, nil
 }
@@ -26,7 +26,7 @@ func NewConfig() (Config, error) {
 func NewConfigMust() Config {
 	cfg, err := NewConfig()
 	if err != nil {
-		panic(fmt.Sprintf("failed to create delivery config: %v", err))
+		panic(fmt.Sprintf("failed to create otp config: %v", err))
 	}
 	return cfg
 }
