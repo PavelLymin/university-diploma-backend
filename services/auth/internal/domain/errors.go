@@ -30,13 +30,14 @@ var (
 	// User
 	ErrEmptyUserID = errors.New("user ID must not be empty")
 	// Session
-	ErrSessionRequired          = errors.New("session is required")
-	ErrSessionExpired           = errors.New("session has expired")
-	ErrSessionAlreadyRevoked    = errors.New("session has already been revoked")
-	ErrInvalidSessionTTL        = errors.New("session TTL must be positive")
-	ErrInvalidSessionTimestamps = errors.New("invalid session timestamps")
-	ErrEmptySessionID           = errors.New("session ID must not be empty")
-	ErrSessionNotFound          = errors.New("session not found")
+	ErrSessionRequired              = errors.New("session is required")
+	ErrSessionExpired               = errors.New("session has expired")
+	ErrSessionAlreadyRevoked        = errors.New("session has already been revoked")
+	ErrInvalidSessionTTL            = errors.New("session TTL must be positive")
+	ErrInvalidSessionTimestamps     = errors.New("invalid session timestamps")
+	ErrEmptySessionID               = errors.New("session ID must not be empty")
+	ErrSessionNotFound              = errors.New("session not found")
+	ErrInvalidSessionRevocationTime = errors.New("session revocation time is before session creation")
 	// Refresh Token
 	ErrRefreshTokenRequired             = errors.New("refresh token is required")
 	ErrRefreshTokenExpired              = errors.New("refresh token has expired")

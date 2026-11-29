@@ -306,6 +306,62 @@ func (r *SessionRepository) RevokeSession(
 	id uuid.UUID,
 	revokedAt time.Time,
 ) error {
+	revokedAt = revokedAt.UTC()
+
+	err := pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		row := tx.QueryRow(
+			ctx,
+			`SELECT 
+				s.id,
+				s.user_id,
+				s.created_at,
+				s.expires_at,
+				s.revoked_at,
+				s.last_used_at
+			FROM sessions s
+			WHERE s.id = $1
+			FOR NO KEY UPDATE OF s`,
+			id,
+		)
+
+		var session domain.Session
+		if err := row.Scan(
+			&session.ID,
+			&session.UserID,
+			&session.CreatedAt,
+			&session.ExpiresAt,
+			&session.RevokedAt,
+			&session.LastUsedAt,
+		); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return fmt.Errorf("scan session: %w", domain.ErrSessionNotFound)
+			}
+			return fmt.Errorf("scan session: %w", err)
+		}
+
+		if err := session.Revoke(revokedAt); err != nil {
+			return err
+		}
+
+		tag, err := tx.Exec(ctx,
+			`UPDATE sessions
+			SET revoked_at = $1
+			WHERE id = $2`,
+			session.RevokedAt, id,
+		)
+		if err != nil {
+			return fmt.Errorf("update session revoked_at: %w", err)
+		}
+		if tag.RowsAffected() != 1 {
+			return domain.ErrSessionNotFound
+		}
+
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("revoke session transaction: %w", err)
+	}
+
 	return nil
 }
 

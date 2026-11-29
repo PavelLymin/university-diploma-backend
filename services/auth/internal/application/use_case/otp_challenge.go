@@ -24,21 +24,21 @@ var (
 )
 
 type UseCase struct {
-	repository repository.IOTPRepository // Хранение challenge
-	crypto     *security.Crypto          // Генерация OTP и HMAC
-	delivery   sms.IOTPDelivery          // Передача OTP пользователю
-	clock      Clock                     // Получение времени
-	config     Config                    // Настройки ограничений
+	otpRepository repository.IOTPRepository // Хранение challenge
+	crypto        *security.Crypto          // Генерация OTP и HMAC
+	delivery      sms.IOTPDelivery          // Передача OTP пользователю
+	clock         Clock                     // Получение времени
+	config        Config                    // Настройки ограничений
 }
 
 func New(
-	r repository.IOTPRepository,
+	otpr repository.IOTPRepository,
 	crypt *security.Crypto,
 	d sms.IOTPDelivery,
 	c Clock,
 	cfg Config,
 ) (*UseCase, error) {
-	if r == nil {
+	if otpr == nil {
 		return nil, ErrRepositoryRequired
 	}
 	if crypt == nil {
@@ -64,11 +64,11 @@ func New(
 		)
 	}
 	return &UseCase{
-		repository: r,
-		crypto:     crypt,
-		delivery:   d,
-		clock:      c,
-		config:     cfg,
+		otpRepository: otpr,
+		crypto:        crypt,
+		delivery:      d,
+		clock:         c,
+		config:        cfg,
 	}, nil
 }
 
@@ -96,7 +96,7 @@ func (uc *UseCase) CreateChallenges(
 	}
 
 	fingerprint := fingerprint("create", challenge.Phone, req.PersonalDataConsent)
-	stored, created, err := uc.repository.CreateChallenge(
+	stored, created, err := uc.otpRepository.CreateChallenge(
 		ctx,
 		req.RequestID,
 		fingerprint,
@@ -110,14 +110,14 @@ func (uc *UseCase) CreateChallenges(
 
 	if created {
 		if err := uc.delivery.SendOTP(ctx, stored.Phone, code); err != nil {
-			cleanupErr := uc.repository.DeletePending(ctx, "create", req.RequestID, stored.ID, stored.Phone)
+			cleanupErr := uc.otpRepository.DeletePending(ctx, "create", req.RequestID, stored.ID, stored.Phone)
 			if cleanupErr != nil {
 				return nil, fmt.Errorf("%w:%w; challenge cleanup failed: %w", domain.ErrOTPDeliveryFailed, err, cleanupErr)
 			}
 			return nil, fmt.Errorf("%w: %w", domain.ErrOTPDeliveryFailed, err)
 		}
 	}
-	serverTime, err := uc.repository.ServerTime(ctx)
+	serverTime, err := uc.otpRepository.ServerTime(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -132,17 +132,17 @@ func (uc *UseCase) ResendChallenge(
 		return nil, err
 	}
 	fingerprint := fingerprint("resend", req.ChallengeID.String())
-	if previous, found, err := uc.repository.GetIdempotentChallenge(ctx, "resend", req.RequestID, fingerprint); err != nil {
+	if previous, found, err := uc.otpRepository.GetIdempotentChallenge(ctx, "resend", req.RequestID, fingerprint); err != nil {
 		return nil, err
 	} else if found {
-		serverTime, err := uc.repository.ServerTime(ctx)
+		serverTime, err := uc.otpRepository.ServerTime(ctx)
 		if err != nil {
 			return nil, err
 		}
 		return responseFromChallenge(previous, serverTime)
 	}
 
-	old, err := uc.repository.GetByID(ctx, req.ChallengeID)
+	old, err := uc.otpRepository.GetByID(ctx, req.ChallengeID)
 	if err != nil {
 		return nil, err
 	}
@@ -160,7 +160,7 @@ func (uc *UseCase) ResendChallenge(
 	if err != nil {
 		return nil, err
 	}
-	stored, created, err := uc.repository.ResendChallenge(
+	stored, created, err := uc.otpRepository.ResendChallenge(
 		ctx,
 		req.RequestID,
 		old.ID,
@@ -175,14 +175,14 @@ func (uc *UseCase) ResendChallenge(
 
 	if created {
 		if err := uc.delivery.SendOTP(ctx, stored.Phone, code); err != nil {
-			cleanupErr := uc.repository.DeletePending(ctx, "resend", req.RequestID, stored.ID, stored.Phone)
+			cleanupErr := uc.otpRepository.DeletePending(ctx, "resend", req.RequestID, stored.ID, stored.Phone)
 			if cleanupErr != nil {
 				return nil, fmt.Errorf("OTP delivery failed (%v); replacement challenge cleanup failed: %w", err, cleanupErr)
 			}
 			return nil, fmt.Errorf("%w: %v", domain.ErrOTPDeliveryFailed, err)
 		}
 	}
-	serverTime, err := uc.repository.ServerTime(ctx)
+	serverTime, err := uc.otpRepository.ServerTime(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -201,7 +201,7 @@ func (uc *UseCase) VerifyAndConsume(
 		return "", err
 	}
 
-	challenge, err := uc.repository.VerifyAndConsume(
+	challenge, err := uc.otpRepository.VerifyAndConsume(
 		ctx,
 		challengeID,
 		uc.crypto.HashToken(req.Code),

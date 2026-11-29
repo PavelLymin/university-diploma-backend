@@ -59,3 +59,34 @@ type IOTPRepository interface {
 
 	ServerTime(ctx context.Context) (time.Time, error)
 }
+
+type ISessionRepository interface {
+	CreateSession(
+		ctx context.Context,
+		session *domain.Session,
+		token *domain.RefreshToken,
+	) error
+
+	GetRefreshTokenWithSession(
+		ctx context.Context,
+		tokenHash []byte,
+	) (*domain.RefreshToken, *domain.Session, error)
+
+	GetSession(
+		ctx context.Context,
+		sessionID uuid.UUID,
+	) (*domain.Session, error)
+
+	RotateRefreshToken(
+		ctx context.Context,
+		currentTokenID uuid.UUID,
+		replacement *domain.RefreshToken,
+		now time.Time,
+	) error
+
+	RevokeSession(
+		ctx context.Context,
+		id uuid.UUID,
+		revokedAt time.Time,
+	) error
+}
