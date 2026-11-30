@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/PavelLymin/university-diploma-backend/services/auth/internal/domain"
+	"github.com/PavelLymin/university-diploma-backend/pkg/authn"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 )
@@ -54,7 +54,7 @@ func NewVerifier(
 	}, nil
 }
 
-func (v *Verifier) ParseAccessToken(raw string) (*domain.AccessClaims, error) {
+func (v *Verifier) ParseAccessToken(raw string) (*authn.AccessClaims, error) {
 	if v == nil || len(raw) == 0 || len(raw) > 8192 {
 		return nil, errors.New("invalid access token size")
 	}
@@ -77,19 +77,20 @@ func (v *Verifier) ParseAccessToken(raw string) (*domain.AccessClaims, error) {
 	if c.TokenUse != "access" || c.IssuedAt == nil || c.NotBefore == nil || c.ExpiresAt == nil || c.ID == "" {
 		return nil, errors.New("required access token claims are missing")
 	}
-	if _, err := uuid.Parse(c.Subject); err != nil {
+	userID, err := uuid.Parse(c.Subject)
+	if err != nil {
 		return nil, errors.New("invalid access token subject")
 	}
-	if _, err := uuid.Parse(c.SessionID); err != nil {
+	sesionID, err := uuid.Parse(c.SessionID)
+	if err != nil {
 		return nil, errors.New("invalid access token session family")
 	}
 	if _, err := uuid.Parse(c.ID); err != nil {
 		return nil, errors.New("invalid access token ID")
 	}
-	return &domain.AccessClaims{
-		TokenUse:  c.TokenUse,
-		UserID:    c.Subject,
-		SessionID: c.SessionID,
+	return &authn.AccessClaims{
+		UserID:    userID,
+		SessionID: sesionID,
 	}, nil
 }
 
