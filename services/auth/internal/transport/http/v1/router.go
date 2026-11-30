@@ -4,7 +4,11 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func NewRouter(engine *gin.Engine, h *AuthHandler) {
+func NewRouter(
+	engine *gin.Engine,
+	h *AuthHandler,
+	jwtMiddleware gin.HandlerFunc,
+) {
 	v1Group := engine.Group("/api/v1")
 	{
 		auth := v1Group.Group("/auth")
@@ -13,7 +17,7 @@ func NewRouter(engine *gin.Engine, h *AuthHandler) {
 			auth.POST("/challenges/:challenge_id/verify", h.VerifyAndConsume)
 			auth.POST("/challenges/:challenge_id/resend", h.ResendChallenge)
 			auth.POST("/refresh", h.Refresh)
-			auth.POST("/logout", h.Logout)
+			auth.POST("/logout", h.Logout, jwtMiddleware)
 		}
 	}
 

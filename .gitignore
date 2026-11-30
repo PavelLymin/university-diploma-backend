@@ -16,3 +16,7 @@
 
 # OS
 .DS_Store
+
+# keys
+services/auth/certs/private.pem
+services/auth/certs/public.pem

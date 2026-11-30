@@ -28,7 +28,7 @@ type Signer struct {
 	ttl        time.Duration
 }
 
-func New(
+func NewSigner(
 	key *rsa.PrivateKey,
 	keyID,
 	issuer,

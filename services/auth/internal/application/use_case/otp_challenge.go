@@ -28,7 +28,7 @@ type OTPUseCase struct {
 	crypto        *security.Crypto          // Генерация OTP и HMAC
 	delivery      sms.IOTPDelivery          // Передача OTP пользователю
 	clock         Clock                     // Получение времени
-	config        OtpConfig                 // Настройки ограничений
+	config        OTPConfig                 // Настройки ограничений
 }
 
 func NewOTPUseCase(
@@ -36,7 +36,7 @@ func NewOTPUseCase(
 	crypt *security.Crypto,
 	d sms.IOTPDelivery,
 	c Clock,
-	cfg OtpConfig,
+	cfg OTPConfig,
 ) (*OTPUseCase, error) {
 	if otpr == nil {
 		return nil, ErrRepositoryRequired

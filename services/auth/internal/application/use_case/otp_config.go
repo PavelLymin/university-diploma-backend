@@ -7,7 +7,7 @@ import (
 	"github.com/caarlos0/env/v11"
 )
 
-type OtpConfig struct {
+type OTPConfig struct {
 	ChallengeTTL   time.Duration `env:"OTP_CHALLENGE_TTL" envDefault:"5m"`
 	ResendCooldown time.Duration `env:"OTP_RESEND_COOLDOWN" envDefault:"60s"`
 	BlockDuration  time.Duration `env:"OTP_BLOCK_DURATION" envDefault:"15m"`
@@ -15,23 +15,23 @@ type OtpConfig struct {
 	MaxAttempts    int           `env:"OTP_MAX_ATTEMPTS" envDefault:"5"`
 }
 
-func NewOtpConfig() (OtpConfig, error) {
-	var cfg OtpConfig
+func NewOTPConfig() (OTPConfig, error) {
+	var cfg OTPConfig
 	if err := env.Parse(&cfg); err != nil {
-		return OtpConfig{}, fmt.Errorf("failed to parse otp config: %w", err)
+		return OTPConfig{}, fmt.Errorf("failed to parse otp config: %w", err)
 	}
 	return cfg, nil
 }
 
-func NewOtpConfigMust() OtpConfig {
-	cfg, err := NewOtpConfig()
+func NewOTPConfigMust() OTPConfig {
+	cfg, err := NewOTPConfig()
 	if err != nil {
 		panic(fmt.Sprintf("failed to create otp config: %v", err))
 	}
 	return cfg
 }
 
-func (c OtpConfig) Validate() error {
+func (c OTPConfig) Validate() error {
 	if c.ChallengeTTL <= 0 {
 		return fmt.Errorf("challenge ttl must be positive")
 	}
