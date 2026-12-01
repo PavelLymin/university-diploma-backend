@@ -17,7 +17,7 @@ func NewRouter(
 			auth.POST("/challenges/:challenge_id/verify", h.VerifyAndConsume)
 			auth.POST("/challenges/:challenge_id/resend", h.ResendChallenge)
 			auth.POST("/refresh", h.Refresh)
-			auth.POST("/logout", h.Logout, jwtMiddleware)
+			auth.POST("/logout", jwtMiddleware, h.Logout)
 		}
 	}
 

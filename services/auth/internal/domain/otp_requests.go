@@ -8,9 +8,9 @@ import (
 )
 
 type CreateChallengeRequest struct {
-	RequestID           uuid.UUID `json:"requestId"`
+	RequestID           uuid.UUID `json:"request_id"`
 	Phone               string    `json:"phone"`
-	PersonalDataConsent bool      `json:"personalDataConsent"`
+	PersonalDataConsent bool      `json:"personal_data_consent"`
 }
 
 func NewCreateChallengeRequest(

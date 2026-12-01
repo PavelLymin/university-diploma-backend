@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/PavelLymin/university-diploma-backend/pkg/logger"
 	"github.com/PavelLymin/university-diploma-backend/services/auth/internal/domain"
 	"github.com/PavelLymin/university-diploma-backend/services/auth/internal/infrastructure/repository"
 	"github.com/PavelLymin/university-diploma-backend/services/auth/internal/infrastructure/security"
@@ -74,6 +75,7 @@ func (uc *OTPUseCase) CreateChallenges(
 	if err != nil {
 		return nil, fmt.Errorf("generate OTP: %w", err)
 	}
+	logger.FromContext(ctx).Info(code)
 	challenge, err := domain.NewOTPChallenge(
 		req.Phone,
 		uc.crypto.HashToken(code),
@@ -92,7 +94,6 @@ func (uc *OTPUseCase) CreateChallenges(
 		fingerprint,
 		challenge,
 		uc.config.ChallengeTTL,
-		uc.config.IdempotencyTTL,
 	)
 	if err != nil {
 		return nil, err
@@ -157,7 +158,6 @@ func (uc *OTPUseCase) ResendChallenge(
 		fingerprint,
 		challenge,
 		uc.config.ChallengeTTL,
-		uc.config.IdempotencyTTL,
 	)
 	if err != nil {
 		return nil, err

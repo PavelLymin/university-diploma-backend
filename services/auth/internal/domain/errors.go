@@ -19,14 +19,15 @@ var (
 	ErrOTPDeliveryFailed        = errors.New("OTP delivery failed")
 	ErrInvalidChallengeResponse = errors.New("invalid OTP challenge response")
 	// OTP Request Validation and Idempotency
-	ErrRateLimited         = errors.New("OTP operation is rate limited")
-	ErrIdempotencyConflict = errors.New("request_id was already used with different parameters")
-	ErrConsentRequired     = errors.New("personal data consent is required")
-	ErrInvalidOTPFormat    = errors.New("invalid OTP format")
-	ErrEmptyRequestID      = errors.New("request ID must not be empty")
-	ErrEmptyChallengeID    = errors.New("OTP challenge ID must not be empty")
-	ErrEmptyCodeHash       = errors.New("OTP code hash cannot be empty")
-	ErrInvalidPhone        = errors.New("invalid phone number")
+	ErrRateLimited              = errors.New("OTP operation is rate limited")
+	ErrIdempotencyConflict      = errors.New("request_id was already used with different parameters")
+	ErrConsentRequired          = errors.New("personal data consent is required")
+	ErrInvalidOTPFormat         = errors.New("invalid OTP format")
+	ErrEmptyRequestID           = errors.New("request ID must not be empty")
+	ErrEmptyChallengeID         = errors.New("OTP challenge ID must not be empty")
+	ErrEmptyCodeHash            = errors.New("OTP code hash cannot be empty")
+	ErrInvalidPhone             = errors.New("invalid phone number")
+	ErrIdempotencyResultExpired = errors.New("idempotency result challenge has expired")
 	// User
 	ErrEmptyUserID = errors.New("user ID must not be empty")
 	// Session

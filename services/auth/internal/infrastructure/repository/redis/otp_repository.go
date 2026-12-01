@@ -49,13 +49,41 @@ local t = redis.call('TIME')
 local now = tonumber(t[1]) * 1000 + math.floor(tonumber(t[2]) / 1000)
 
 local idemRaw = redis.call('GET', KEYS[4])
+
 if idemRaw then
-	local idem = cjson.decode(idemRaw)
-	if idem.fingerprint == ARGV[5] then
-		return {"2", cjson.encode(idem.challenge)}
-	else
-		return {"-2", ""}
-	end
+    local idem = cjson.decode(idemRaw)
+
+    if idem.fingerprint ~= ARGV[5] then
+        return {"-2", ""}
+    end
+
+    local previousChallengeID = idem.challenge.id
+    local previousChallengeKey = KEYS[5] .. previousChallengeID
+
+    local previousChallengeRaw = redis.call(
+        'GET',
+        previousChallengeKey
+    )
+
+    if not previousChallengeRaw then
+        return {"-5", previousChallengeID}
+    end
+
+    local previousChallenge = cjson.decode(previousChallengeRaw)
+
+    if tonumber(previousChallenge.expires_at_ms) <= now then
+        redis.call('DEL', previousChallengeKey)
+
+        local activeID = redis.call('GET', KEYS[2])
+
+        if activeID == previousChallengeID then
+            redis.call('DEL', KEYS[2])
+        end
+
+        return {"-5", previousChallengeID}
+    end
+
+    return {"2", previousChallengeRaw}
 end
 
 local blockedUntil = redis.call('GET', KEYS[3])
@@ -234,7 +262,7 @@ func (r *RedisRepository) CreateChallenge(
 	requestID uuid.UUID,
 	fingerprint string,
 	challenge *domain.OTPChallenge,
-	challengeTTL, idempotencyTTL time.Duration,
+	challengeTTL time.Duration,
 ) (*domain.OTPChallenge, bool, error) {
 	record := toRecord(challenge)
 	data, err := json.Marshal(record)
@@ -254,7 +282,7 @@ func (r *RedisRepository) CreateChallenge(
 		challenge.Phone,
 		challengeTTL.Milliseconds(),
 		fingerprint,
-		idempotencyTTL.Milliseconds(),
+		challengeTTL.Milliseconds(),
 		challenge.ResendAvailableAt.Sub(challenge.CreatedAt).Milliseconds(),
 	)
 	status, payload, err := parseTuple(result)
@@ -273,6 +301,8 @@ func (r *RedisRepository) CreateChallenge(
 		return nil, false, r.rateLimitError(ctx, domain.RateLimitCodeResendTooEarly, payload, false)
 	case -4:
 		return nil, false, domain.ErrChallengeAlreadyActive
+	case -5:
+		return nil, false, domain.ErrIdempotencyResultExpired
 	default:
 		return nil, false, fmt.Errorf("unexpected create challenge result: %d", status)
 	}
@@ -283,7 +313,7 @@ func (r *RedisRepository) ResendChallenge(
 	requestID, oldChallengeID uuid.UUID,
 	fingerprint string,
 	challenge *domain.OTPChallenge,
-	challengeTTL, idempotencyTTL time.Duration,
+	challengeTTL time.Duration,
 ) (*domain.OTPChallenge, bool, error) {
 	if oldChallengeID == uuid.Nil {
 		return nil, false, domain.ErrChallengeNotFound
@@ -306,7 +336,7 @@ func (r *RedisRepository) ResendChallenge(
 		challenge.Phone,
 		challengeTTL.Milliseconds(),
 		fingerprint,
-		idempotencyTTL.Milliseconds(),
+		challengeTTL.Milliseconds(),
 		oldChallengeID.String(),
 		challenge.ResendAvailableAt.Sub(challenge.CreatedAt).Milliseconds(),
 	)

@@ -14,7 +14,7 @@ type IOTPRepository interface {
 		requestID uuid.UUID,
 		fingerprint string,
 		challenge *domain.OTPChallenge,
-		challengeTTL, idempotencyTTL time.Duration,
+		challengeTTL time.Duration,
 	) (*domain.OTPChallenge, bool, error)
 
 	ResendChallenge(
@@ -22,7 +22,7 @@ type IOTPRepository interface {
 		requestID, oldChallengeID uuid.UUID,
 		fingerprint string,
 		challenge *domain.OTPChallenge,
-		challengeTTL, idempotencyTTL time.Duration,
+		challengeTTL time.Duration,
 	) (*domain.OTPChallenge, bool, error)
 
 	VerifyAndConsume(

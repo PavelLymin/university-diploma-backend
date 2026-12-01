@@ -68,3 +68,6 @@ migrate-down:
 		-path /migrations \
 		-database "$(database_url)" \
 		down $(steps)
+
+auth-up:
+	@go run ./services/auth/auth/cmd

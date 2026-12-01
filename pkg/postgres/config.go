@@ -8,8 +8,8 @@ import (
 
 type Config struct {
 	URL         string `env:"POSTGRES_URL,required"`
-	MaxPoolSize int    `env:"POSTGRES_MAX_POOL_SIZE" default:"10"`
-	MinPoolSize int    `env:"POSTGRES_MIN_POOL_SIZE" default:"1"`
+	MaxPoolSize int    `env:"POSTGRES_MAX_POOL_SIZE" envDefault:"10"`
+	MinPoolSize int    `env:"POSTGRES_MIN_POOL_SIZE" envDefault:"1"`
 }
 
 func NewConfig() (Config, error) {

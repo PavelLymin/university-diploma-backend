@@ -5,12 +5,15 @@ import (
 	"github.com/google/uuid"
 )
 
+const requestIDKey = "request_id"
+
 func RequestID() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		requestID := c.GetHeader("X-Request-ID")
 		if _, err := uuid.Parse(requestID); err != nil {
 			requestID = uuid.NewString()
 		}
+		c.Set(requestIDKey, requestID)
 		c.Header("X-Request-ID", requestID)
 		c.Next()
 	}
