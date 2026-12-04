@@ -27,6 +27,16 @@ redis-stop:
 
 
 # Migrate commands
+service ?= auth
+db ?= auth_db
+steps ?= 1
+
+migration_dir := ./services/$(service)/migrations
+
+database_url := postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres:5432/$(db)?sslmode=disable
+
+.PHONY: postgres-up migrate-create migrate-up migrate-down
+
 migrate-create:
 	@if [ -z "$(name)" ]; then \
 		echo "Usage: make migrate-create service=auth name=create_auth_otps_table"; \
@@ -58,3 +68,6 @@ migrate-down:
 		-path /migrations \
 		-database "$(database_url)" \
 		down $(steps)
+
+auth-up:
+	@go run ./services/auth/auth/cmd
