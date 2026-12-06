@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/PavelLymin/university-diploma-backend/services/internal/domain"
+	"github.com/PavelLymin/university-diploma-backend/services/auth/internal/domain"
 	"github.com/google/uuid"
 )
 

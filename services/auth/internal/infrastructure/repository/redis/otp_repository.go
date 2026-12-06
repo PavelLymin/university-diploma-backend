@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/PavelLymin/university-diploma-backend/services/internal/domain"
+	"github.com/PavelLymin/university-diploma-backend/services/auth/internal/domain"
 	"github.com/google/uuid"
 
 	"github.com/redis/go-redis/v9"

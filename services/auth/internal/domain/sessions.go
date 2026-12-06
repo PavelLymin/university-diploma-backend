@@ -8,12 +8,12 @@ import (
 )
 
 type Session struct {
-	ID         uuid.UUID  // UUID сессии
-	UserID     uuid.UUID  // Владелец сессии
-	CreatedAt  time.Time  // Создание сессии
-	ExpiresAt  time.Time  // Максимальный срок жизни всей сессии
-	RevokedAt  *time.Time // Отзыв сессии
-	LastUsedAt *time.Time // Последняя активность
+	ID         uuid.UUID  `json:"id"`
+	UserID     uuid.UUID  `json:"userId"`
+	CreatedAt  time.Time  `json:"createdAt"`
+	ExpiresAt  time.Time  `json:"expiresAt"`
+	RevokedAt  *time.Time `json:"revokedAt,omitempty"`
+	LastUsedAt *time.Time `json:"lastUsedAt,omitempty"`
 }
 
 func NewSession(

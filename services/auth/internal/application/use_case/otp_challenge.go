@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/PavelLymin/university-diploma-backend/services/internal/domain"
-	"github.com/PavelLymin/university-diploma-backend/services/internal/infrastructure/repository"
-	"github.com/PavelLymin/university-diploma-backend/services/internal/infrastructure/security"
-	"github.com/PavelLymin/university-diploma-backend/services/internal/infrastructure/sms"
+	"github.com/PavelLymin/university-diploma-backend/services/auth/internal/domain"
+	"github.com/PavelLymin/university-diploma-backend/services/auth/internal/infrastructure/repository"
+	"github.com/PavelLymin/university-diploma-backend/services/auth/internal/infrastructure/security"
+	"github.com/PavelLymin/university-diploma-backend/services/auth/internal/infrastructure/sms"
 	"github.com/google/uuid"
 )
 
