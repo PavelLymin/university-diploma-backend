@@ -60,10 +60,18 @@ func (s *Session) IsRevoked() bool {
 
 // Отмечает сессию как отозванную
 func (s *Session) Revoke(now time.Time) error {
-	if s == nil || s.RevokedAt != nil {
+	if s == nil {
+		return ErrSessionRequired
+	}
+	if s.RevokedAt != nil {
 		return ErrSessionAlreadyRevoked
 	}
 	now = now.UTC()
+
+	if now.Before(s.CreatedAt) {
+		return ErrInvalidSessionRevocationTime
+	}
+
 	s.RevokedAt = &now
 	return nil
 }

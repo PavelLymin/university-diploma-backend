@@ -14,7 +14,7 @@ type IOTPRepository interface {
 		requestID uuid.UUID,
 		fingerprint string,
 		challenge *domain.OTPChallenge,
-		challengeTTL, idempotencyTTL time.Duration,
+		challengeTTL time.Duration,
 	) (*domain.OTPChallenge, bool, error)
 
 	ResendChallenge(
@@ -22,7 +22,7 @@ type IOTPRepository interface {
 		requestID, oldChallengeID uuid.UUID,
 		fingerprint string,
 		challenge *domain.OTPChallenge,
-		challengeTTL, idempotencyTTL time.Duration,
+		challengeTTL time.Duration,
 	) (*domain.OTPChallenge, bool, error)
 
 	VerifyAndConsume(
@@ -58,4 +58,35 @@ type IOTPRepository interface {
 	) error
 
 	ServerTime(ctx context.Context) (time.Time, error)
+}
+
+type ISessionRepository interface {
+	CreateSession(
+		ctx context.Context,
+		session *domain.Session,
+		token *domain.RefreshToken,
+	) error
+
+	GetRefreshTokenWithSession(
+		ctx context.Context,
+		tokenHash []byte,
+	) (*domain.RefreshToken, *domain.Session, error)
+
+	GetSession(
+		ctx context.Context,
+		sessionID uuid.UUID,
+	) (*domain.Session, error)
+
+	RotateRefreshToken(
+		ctx context.Context,
+		currentTokenID uuid.UUID,
+		replacement *domain.RefreshToken,
+		now time.Time,
+	) error
+
+	RevokeSession(
+		ctx context.Context,
+		id uuid.UUID,
+		revokedAt time.Time,
+	) error
 }

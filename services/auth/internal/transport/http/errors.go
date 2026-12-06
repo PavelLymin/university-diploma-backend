@@ -190,7 +190,7 @@ func MapAuthError(
 
 	case errors.Is(err, domain.ErrSessionRequired):
 		return http.StatusInternalServerError, httperrors.ErrorResponse{
-			Code:    "internal_error",
+			Code:    "internal_server_error",
 			Message: "internal server error",
 		}, headers
 	default:

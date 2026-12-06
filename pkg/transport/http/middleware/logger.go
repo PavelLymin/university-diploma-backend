@@ -16,7 +16,12 @@ func Logger(log *slog.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		startTime := time.Now()
 
-		requestID := c.GetHeader("X-Request-ID")
+		value, exists := c.Get(requestIDKey)
+		requestID, _ := value.(string)
+
+		if !exists {
+			requestID = ""
+		}
 
 		scopedLog := log.With(slog.String("request_id", requestID))
 
