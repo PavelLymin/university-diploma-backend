@@ -37,7 +37,7 @@ func NewAuthHandler(
 	if ouc == nil {
 		return nil, ErrOTPUseCaseRequired
 	}
-	if ttl < 0 {
+	if ttl <= 0 {
 		return nil, ErrInvalidRequestTTL
 	}
 
@@ -147,5 +147,8 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 func (h *AuthHandler) requestContext(
 	c *gin.Context,
 ) (context.Context, context.CancelFunc) {
-	return context.WithTimeout(c.Request.Context(), h.requestTimeout)
+	return context.WithTimeout(
+		c.Request.Context(),
+		h.requestTimeout,
+	)
 }
