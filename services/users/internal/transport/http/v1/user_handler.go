@@ -10,6 +10,7 @@ import (
 	"github.com/PavelLymin/university-diploma-backend/services/users/internal/domain"
 	usererrors "github.com/PavelLymin/university-diploma-backend/services/users/internal/transport/http"
 	"github.com/PavelLymin/university-diploma-backend/services/users/internal/transport/http/v1/request"
+	"github.com/PavelLymin/university-diploma-backend/services/users/internal/transport/http/v1/response"
 
 	httpmiddleware "github.com/PavelLymin/university-diploma-backend/pkg/transport/http/middleware"
 	"github.com/gin-gonic/gin"
@@ -45,7 +46,7 @@ func NewUserHandler(
 }
 
 func (h *UserHandler) CreateUser(c *gin.Context) {
-	var req request.CreateUserRequest
+	var req request.CreateUserDTO
 
 	if err := c.ShouldBindJSON(&req); err != nil {
 		usererrors.WriteError(c, err)
@@ -65,7 +66,7 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusCreated, result)
+	c.JSON(http.StatusCreated, response.NewUserDTO(result))
 }
 
 func (h *UserHandler) GetUserByID(c *gin.Context) {
@@ -84,7 +85,7 @@ func (h *UserHandler) GetUserByID(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, result)
+	c.JSON(http.StatusOK, response.NewUserDTO(result))
 }
 
 func (h *UserHandler) GetUserByPhoneNumber(c *gin.Context) {
@@ -102,7 +103,7 @@ func (h *UserHandler) GetUserByPhoneNumber(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, result)
+	c.JSON(http.StatusOK, response.NewUserDTO(result))
 }
 func (h *UserHandler) GetMe(c *gin.Context) {
 	userID, ok := httpmiddleware.GetUserID(c)
@@ -120,7 +121,7 @@ func (h *UserHandler) GetMe(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, result)
+	c.JSON(http.StatusOK, response.NewUserDTO(result))
 }
 
 func (h *UserHandler) PatchMe(c *gin.Context) {
@@ -130,7 +131,7 @@ func (h *UserHandler) PatchMe(c *gin.Context) {
 		return
 	}
 
-	var req request.PatchUserRequest
+	var req request.PatchUserDTO
 
 	if err := c.ShouldBindJSON(&req); err != nil {
 		usererrors.WriteError(c, err)
@@ -155,7 +156,7 @@ func (h *UserHandler) PatchMe(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, result)
+	c.JSON(http.StatusOK, response.NewUserDTO(result))
 }
 
 func (h *UserHandler) requestContext(
